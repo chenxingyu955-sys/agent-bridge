@@ -1,0 +1,73 @@
+// agent-bridge: OneBot v11 -> inbox.jsonl
+// Records private messages from the configured owner only, so an external
+// agent (any LLM harness) can poll the inbox and reply selectively.
+// No model calls happen here: this process is transport only.
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ownerUin = Number(process.env.OWNER_UIN || 0);
+if (!ownerUin) { console.error('OWNER_UIN is required'); process.exit(1); }
+const wsUrl = process.env.ONEBOT_WS || 'ws://127.0.0.1:3001';
+const tokenFile = process.env.ONEBOT_TOKEN_FILE || '';
+const token = tokenFile && fs.existsSync(tokenFile)
+  ? fs.readFileSync(tokenFile, 'utf8').trim() : '';
+const inboxPath = process.env.INBOX_PATH || path.resolve('inbox.jsonl');
+
+function segmentsToText(message) {
+  if (typeof message === 'string') return message;
+  if (!Array.isArray(message)) return '';
+  return message.map((s) => {
+    if (!s) return '';
+    switch (s.type) {
+      case 'text': return s.data?.text || '';
+      case 'image': return '[image]';
+      case 'record': return '[voice]';
+      case 'face': return '[face]';
+      case 'at': return '@' + (s.data?.qq || '');
+      default: return `[${s.type}]`;
+    }
+  }).join('').trim();
+}
+
+function extractImages(message) {
+  return (Array.isArray(message) ? message : [])
+    .filter((s) => s && s.type === 'image')
+    .map((s) => s.data?.url || s.data?.file || '')
+    .filter(Boolean);
+}
+
+let attempts = 0;
+function connect() {
+  const url = token
+    ? `${wsUrl}${wsUrl.includes('?') ? '&' : '?'}access_token=${encodeURIComponent(token)}`
+    : wsUrl;
+  const ws = new WebSocket(url);
+  ws.onopen = () => { attempts = 0; console.log('[bridge] connected, waiting for owner messages'); };
+  ws.onmessage = (ev) => {
+    let event;
+    try { event = JSON.parse(ev.data); } catch { return; }
+    if (event.post_type !== 'message') return;
+    if (event.message_type !== 'private') return;          // private chat only
+    if (Number(event.user_id) !== ownerUin) return;        // owner only
+    const text = segmentsToText(event.message);
+    const images = extractImages(event.message);
+    if (!text && !images.length) return;
+    const rec = {
+      id: String(event.message_id || Date.now()),
+      time: new Date((event.time || Date.now() / 1000) * 1000).toISOString(),
+      user_id: Number(event.user_id),
+      nickname: event.sender?.nickname || '',
+      text,
+      images,
+    };
+    fs.appendFileSync(inboxPath, JSON.stringify(rec) + '\n');
+    console.log('[bridge] inbox <-', text.slice(0, 80));
+  };
+  ws.onclose = () => {
+    const delay = Math.min(1000 * 2 ** attempts++, 30000);
+    console.log(`[bridge] disconnected, retry in ${Math.round(delay / 1000)}s`);
+    setTimeout(connect, delay);
+  };
+  ws.onerror = () => { try { ws.close(); } catch {} };
+}
+connect();

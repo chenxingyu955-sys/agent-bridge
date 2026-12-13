@@ -1,0 +1,1 @@
+{"inboxPath":"./inbox.jsonl","onebot":{"http":"http://127.0.0.1:3000","tokenFile":"/path/to/onebot-token.txt","ws":"ws://127.0.0.1:3001"},"ownerUin":100000000,"replyPolicy":{"lineDelayMs":700,"maxLinesPerReply":5,"ownerOnly":true,"privateOnly":true,"voiceOccasionally":true}}

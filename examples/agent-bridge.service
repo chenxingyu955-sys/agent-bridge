@@ -1,0 +1,20 @@
+[Unit]
+Description=agent-bridge inbox recorder
+After=network.target docker.service
+
+[Service]
+WorkingDirectory=/opt/agent-bridge
+Environment=OWNER_UIN=100000000
+Environment=ONEBOT_WS=ws://127.0.0.1:3001
+Environment=ONEBOT_HTTP=http://127.0.0.1:3000
+Environment=ONEBOT_TOKEN_FILE=/opt/agent-bridge/onebot-token.txt
+Environment=INBOX_PATH=/opt/agent-bridge/inbox.jsonl
+ExecStart=/usr/bin/node src/bridge.mjs
+Restart=on-failure
+RestartSec=5
+# Circuit breaker: never let a login/transport failure become a retry storm.
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Install]
+WantedBy=multi-user.target

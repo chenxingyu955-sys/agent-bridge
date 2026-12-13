@@ -1,0 +1,10 @@
+node_modules/
+inbox.jsonl
+reply.txt
+*.wav
+*.mp3
+.env
+*token*.txt
+config.json
+napcat/
+.DS_Store
