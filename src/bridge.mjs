@@ -22,7 +22,7 @@ export function segmentsToText(message) {
       case 'image': return '[image]';
       case 'record': return '[voice]';
       case 'face': return '[face]';
-      case 'at': return '@' + (s.data?.qq || '');
+      case 'at': return '@' + (s.data?.qq || ''); // 'qq' is the OneBot v11 protocol field name for the mentioned user id
       default: return `[${s.type}]`;
     }
   }).join('').trim();

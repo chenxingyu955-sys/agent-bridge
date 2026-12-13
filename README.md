@@ -10,7 +10,7 @@
 
 ### The problem
 
-Your AI assistant lives in a product silo. Your life happens in QQ / WeChat.
+Your AI assistant lives in a product silo. Your life happens in instant messaging apps.
 Official bot platforms are limited (no private-chat persona, no voice notes
 that sound like *your* assistant), and wiring a full agent framework into a
 third-party protocol end usually means handing your account to a monolith
@@ -32,7 +32,7 @@ selective replies.**
 
 ```mermaid
 flowchart LR
-    Owner([Owner phone]) -->|private chat| Proto[OneBot v11 protocol end<br/>NapCat / SnowLuma]
+    Owner([Owner phone]) -->|private chat| Proto[OneBot v11 protocol end]
     Proto -->|WebSocket events| Bridge[bridge.mjs<br/>owner-only filter]
     Bridge --> Inbox[(inbox.jsonl)]
     Inbox -->|poll| Agent[Your agent harness<br/>any LLM]
@@ -76,11 +76,11 @@ The policy lives in your agent prompt, not in code. Field-tested defaults:
 Images: download and actually look before answering; if the download
 fails, say so instead of pretending. Voice: occasional, for the moments
 that deserve it — short sentences, breathing pauses, no deep vibrato
-(QQ re-encoding turns vibrato into electronic buzz), 24 kHz mono.
+(platform voice re-encoding turns vibrato into electronic buzz), 24 kHz mono.
 
 ### Account-safety discipline
 
-Third-party protocol ends violate Tencent's terms; restrictions range
+Third-party protocol ends may violate the platform's terms of service; restrictions range
 from forced logout + phone verification, to temporary freeze, to
 permanent ban. This project is built to minimize that risk, not deny it:
 
@@ -97,13 +97,13 @@ permanent ban. This project is built to minimize that risk, not deny it:
    via a private network (Tailscale etc.). Tokens live in files with
    `600` permissions, never in chat logs or git.
 
-Note: NapCatQQ upstream ended development in Nov 2026 and its image was
-delisted; SnowLuma met a similar fate. Pin a verified version from a
+Note: protocol-end implementations come and go; upstreams have ended
+development and delisted images before. Pin a verified version from a
 trusted archive, check its sha256, and back it up.
 
 ### Roadmap
 
-- [ ] WeChat channel via official iLink bot API (same inbox format)
+- [ ] Additional channel via an official bot API (same inbox format)
 - [ ] Mock OneBot server for tests
 - [ ] Inbox cursor helper for agent harnesses
 - [ ] Optional image pre-download into a local cache
@@ -120,7 +120,7 @@ with open eyes.
 
 ### 痛点
 
-你的 AI 助手困在某个产品里，而你的生活在 QQ / 微信里。官方机器人平台
+你的 AI 助手困在某个产品里，而你的生活在即时通讯平台里。官方机器人平台
 限制多（做不了私人人设、发不了像「你的助手」的语音），把整套 agent
 框架塞进第三方协议端，又意味着账号被一个见消息就回、群里也回、
 机器速度回的庞然大物接管——那正是触发风控的行为模式。
@@ -135,7 +135,7 @@ agent-bridge 反着来：**只做传输、只认主人、选择性回复。**
 
 ### 架构
 
-见上方 mermaid 图：协议端（NapCat / SnowLuma）→ 桥接过滤 →
+见上方 mermaid 图：协议端（OneBot v11）→ 桥接过滤 →
 `inbox.jsonl` → 你的 agent → 发送脚本 → 协议端。
 
 ### 快速开始
@@ -170,12 +170,12 @@ node src/send-voice.mjs voice.wav      # 语音
 | 附和类（嗯/好/哈哈） | 极简或**不回** |
 
 图片：先下载亲眼看再回，看不了就如实说。语音：偶尔用在值得的
-场合——拆短句、加呼吸停顿、不要深颤音（QQ 转码会把颤音放大成
+场合——拆短句、加呼吸停顿、不要深颤音（平台语音转码会把颤音放大成
 电音），24kHz 单声道。
 
 ### 养号与风控纪律
 
-第三方协议端违反腾讯用户协议，处罚从强制下线+手机验证、临时冻结
+第三方协议端可能违反平台服务条款，处罚从强制下线+手机验证、临时冻结
 到永久封禁都有。本项目是把风险降到最低，不是假装没风险：
 
 1. **只用小号**，不用主号、不用有资产的号；
@@ -189,12 +189,12 @@ node src/send-voice.mjs voice.wav      # 语音
 6. **端口只绑回环**，经私有网络（如 Tailscale）访问；token 放
    `600` 权限文件，不进聊天记录和 git。
 
-注：NapCatQQ 官方已于 2026 年 11 月停更删仓、镜像下架，SnowLuma
-类似。固定可信归档的版本、校验 sha256、自己备份。
+注：协议端实现来来去去，已有上游停更删仓、镜像下架的前例。
+固定可信归档的版本、校验 sha256、自己备份。
 
 ### 路线图
 
-- [ ] 微信通道（官方 iLink 机器人接口，同一收件箱格式）
+- [ ] 更多通道（官方机器人接口，同一收件箱格式）
 - [ ] 测试用 OneBot mock 服务端
 - [ ] agent 框架用的收件箱游标工具
 - [ ] 图片预下载本地缓存（可选）

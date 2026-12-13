@@ -1,16 +1,18 @@
-# Example: OneBot v11 protocol end (NapCat) on a small VPS.
+# Example: a OneBot v11 protocol end on a small VPS.
 #
-# WARNING: third-party QQ protocol ends violate Tencent's terms of service
-# and carry account-restriction risk. Use a spare account only, never your
-# main account. NapCatQQ upstream ended development in Nov 2026 and its
-# Docker image was delisted; pin a known version from a trusted archive and
-# verify its sha256 before use. Keep every port bound to loopback and reach
-# it through a private network (e.g. Tailscale) — never expose WebUI/OneBot
-# to the public internet.
+# This is a placeholder. Choose your own OneBot v11 protocol-end
+# implementation, pin a verified version from a trusted source, and
+# verify its sha256 before use — never track `latest`.
+#
+# WARNING: third-party protocol ends may violate the platform's terms
+# of service and carry account-restriction risk. Use a spare account
+# only, never your main account. Keep every port bound to loopback and
+# reach it through a private network (e.g. Tailscale) — never expose
+# WebUI/OneBot to the public internet.
 services:
-  napcat:
-    image: mlikiowa/napcat-docker:v4.18.42 # pin a verified version, never latest
-    container_name: napcat
+  protocol-end:
+    image: your-onebot-protocol-end:pin-a-verified-version # placeholder
+    container_name: protocol-end
     restart: unless-stopped
     mac_address: 02:42:ac:11:00:02 # stable device fingerprint across rebuilds
     mem_limit: 900m
@@ -22,5 +24,5 @@ services:
       - "127.0.0.1:3000:3000" # OneBot HTTP
       - "127.0.0.1:3001:3001" # OneBot WebSocket
     volumes:
-      - ./napcat/config:/app/napcat/config
-      - ./napcat/ntqq:/app/.config/QQ # login state persists across restarts
+      - ./protocol-end/config:/app/protocol-end/config
+      - ./protocol-end/login-state:/app/login-state # login state persists across restarts

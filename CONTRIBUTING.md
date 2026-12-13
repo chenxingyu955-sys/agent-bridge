@@ -9,7 +9,7 @@ no model calls, no account automation beyond owner private chat.
   IPs, chat logs, or memory files. Use `100000000` style placeholders.
 - **Safety first.** Changes must not weaken the owner-only / private-only
   defaults, loopback binding guidance, or the anti-retry-storm discipline.
-- **Channels are pluggable.** New transports (e.g. WeChat iLink) should
+- **Channels are pluggable.** New transports (e.g. an official bot API channel) should
   land as separate modules writing the same `inbox.jsonl` format.
 
 ## Workflow

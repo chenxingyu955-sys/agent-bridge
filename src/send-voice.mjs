@@ -1,7 +1,7 @@
 // Send a voice message (record segment) to the owner via OneBot v11 HTTP.
 // Usage: node src/send-voice.mjs /path/to/voice.wav
 // The audio file must be readable by the protocol end (local path or URL).
-// Tip: QQ re-encodes voice aggressively. Generate short sentences with
+// Tip: platforms re-encode voice aggressively. Generate short sentences with
 // breathing pauses, avoid deep vibrato, tame sibilance, 24 kHz mono.
 import fs from 'node:fs';
 

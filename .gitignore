@@ -6,5 +6,5 @@ reply.txt
 .env
 *token*.txt
 config.json
-napcat/
+protocol-end/
 .DS_Store
