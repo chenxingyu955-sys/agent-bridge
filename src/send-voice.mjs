@@ -3,7 +3,9 @@
 // The audio file must be readable by the protocol end (local path or URL).
 // Tip: platforms re-encode voice aggressively. Generate short sentences with
 // breathing pauses, avoid deep vibrato, tame sibilance, 24 kHz mono.
+// Exits non-zero when the protocol end rejects the message.
 import fs from 'node:fs';
+import { sendPrivateMessage } from './onebot.mjs';
 
 const ownerUin = Number(process.env.OWNER_UIN || 0);
 if (!ownerUin) { console.error('OWNER_UIN is required'); process.exit(1); }
@@ -15,15 +17,15 @@ const token = tokenFile && fs.existsSync(tokenFile)
 const file = process.argv[2];
 if (!file) { console.error('usage: node src/send-voice.mjs <audio-file>'); process.exit(1); }
 
-const res = await fetch(`${httpBase}/send_private_msg`, {
-  method: 'POST',
-  headers: {
-    'Content-Type': 'application/json',
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-  },
-  body: JSON.stringify({
-    user_id: ownerUin,
+try {
+  const result = await sendPrivateMessage({
+    httpBase,
+    token,
+    ownerUin,
     message: [{ type: 'record', data: { file } }],
-  }),
-});
-console.log(await res.text());
+  });
+  console.log(JSON.stringify(result));
+} catch (err) {
+  console.error(`voice message not delivered: ${err.message}`);
+  process.exit(1);
+}

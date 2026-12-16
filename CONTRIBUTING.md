@@ -15,8 +15,13 @@ no model calls, no account automation beyond owner private chat.
 ## Workflow
 
 1. Fork, branch, keep changes focused.
-2. `node --check src/*.mjs` must pass; no build step, no dependencies
-   (Node >= 22 standard library only).
+2. Syntax-check every source file and run the unit tests; no build step,
+   no dependencies (Node >= 22 standard library only):
+
+   ```bash
+   for f in src/*.mjs; do node --check "$f"; done
+   node --test
+   ```
 3. Describe the behavior change and how you tested it with a real
    protocol end or a mock WebSocket server.
 
