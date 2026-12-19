@@ -26,9 +26,21 @@ export function parseOneBotResponse(status, bodyText) {
   return parsed;
 }
 
-export async function sendPrivateMessage({ httpBase, token, ownerUin, message, fetchImpl = fetch }) {
-  const res = await fetchImpl(`${httpBase}/send_private_msg`, {
+export async function sendPrivateMessage({
+  httpBase,
+  token,
+  ownerUin,
+  message,
+  timeoutMs = 10000,
+  fetchImpl = fetch,
+}) {
+  // Tolerate a trailing slash in ONEBOT_HTTP (some servers 404 on
+  // "//send_private_msg"), and never hang forever on a stalled
+  // protocol end: abort after timeoutMs so callers exit non-zero.
+  const base = String(httpBase).replace(/\/+$/, '');
+  const res = await fetchImpl(`${base}/send_private_msg`, {
     method: 'POST',
+    signal: AbortSignal.timeout(timeoutMs),
     headers: {
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),

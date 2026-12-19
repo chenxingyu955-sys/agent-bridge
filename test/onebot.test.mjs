@@ -67,3 +67,20 @@ test('sendPrivateMessage omits auth header without a token and surfaces failures
   );
   assert.equal('Authorization' in seenHeaders, false);
 });
+
+test('sendPrivateMessage tolerates a trailing slash and sets a timeout signal', async () => {
+  const calls = [];
+  const fetchImpl = async (url, options) => {
+    calls.push({ url, options });
+    return { status: 200, text: async () => '{"status":"ok","retcode":0}' };
+  };
+  await sendPrivateMessage({
+    httpBase: 'http://127.0.0.1:3000/',
+    token: '',
+    ownerUin: 100000000,
+    message: [{ type: 'text', data: { text: 'hi' } }],
+    fetchImpl,
+  });
+  assert.equal(calls[0].url, 'http://127.0.0.1:3000/send_private_msg');
+  assert.ok(calls[0].options.signal instanceof AbortSignal);
+});
