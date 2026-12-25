@@ -54,7 +54,8 @@ export ONEBOT_TOKEN_FILE=/path/to/onebot-token.txt
 export INBOX_PATH=./inbox.jsonl
 
 node src/bridge.mjs        # record owner messages
-# your agent polls inbox.jsonl, then:
+node src/inbox.mjs         # print only records new since the last poll
+# your agent decides whether/how to reply, then:
 node src/send.mjs reply.txt            # text, one message per line (max 5)
 node src/send-voice.mjs voice.wav      # voice note
 ```
@@ -105,7 +106,8 @@ trusted archive, check its sha256, and back it up.
 
 - [ ] Additional channel via an official bot API (same inbox format)
 - [ ] Mock OneBot server for tests
-- [ ] Inbox cursor helper for agent harnesses
+- [x] Inbox cursor helper for agent harnesses (`src/inbox.mjs`)
+- [x] Redelivery dedupe: reconnect replays never double-write the inbox
 - [ ] Optional image pre-download into a local cache
 
 ### License
@@ -151,6 +153,7 @@ export ONEBOT_TOKEN_FILE=/path/to/onebot-token.txt
 export INBOX_PATH=./inbox.jsonl
 
 node src/bridge.mjs        # 记录主人消息
+node src/inbox.mjs         # 只打印上次轮询后新增的记录
 node src/send.mjs reply.txt            # 文字，每行一条（最多 5 行）
 node src/send-voice.mjs voice.wav      # 语音
 ```
@@ -196,7 +199,8 @@ node src/send-voice.mjs voice.wav      # 语音
 
 - [ ] 更多通道（官方机器人接口，同一收件箱格式）
 - [ ] 测试用 OneBot mock 服务端
-- [ ] agent 框架用的收件箱游标工具
+- [x] agent 框架用的收件箱游标工具（`src/inbox.mjs`）
+- [x] 重投去重：重连回放不会把同一条消息重复写进收件箱
 - [ ] 图片预下载本地缓存（可选）
 
 ### 许可

@@ -35,6 +35,7 @@ export function extractImages(message) {
     .filter(Boolean);
 }
 
+let fallbackSeq = 0;
 export function eventToRecord(event, owner) {
   if (!event || event.post_type !== 'message') return null;
   if (event.message_type !== 'private') return null;      // private chat only
@@ -43,7 +44,11 @@ export function eventToRecord(event, owner) {
   const images = extractImages(event.message);
   if (!text && !images.length) return null;
   return {
-    id: String(event.message_id || Date.now()),
+    // Fallback ids must stay unique so dedupe never drops a real message
+    // that merely arrived in the same millisecond as another.
+    id: event.message_id != null
+      ? String(event.message_id)
+      : `local-${Date.now()}-${fallbackSeq++}`,
     time: new Date((event.time || Date.now() / 1000) * 1000).toISOString(),
     user_id: Number(event.user_id),
     nickname: event.sender?.nickname || '',
@@ -52,7 +57,21 @@ export function eventToRecord(event, owner) {
   };
 }
 
+// Protocol ends may redeliver recent events after a reconnect; without
+// dedupe the same message lands in the inbox twice and the agent may
+// answer it twice. Bounded FIFO set of recently seen message ids.
+export function createDeduper(limit = 1000) {
+  const seen = new Set();
+  return (id) => {
+    if (seen.has(id)) return false;
+    seen.add(id);
+    if (seen.size > limit) seen.delete(seen.values().next().value);
+    return true;
+  };
+}
+
 let attempts = 0;
+const isNewMessage = createDeduper();
 function connect() {
   const url = token
     ? `${wsUrl}${wsUrl.includes('?') ? '&' : '?'}access_token=${encodeURIComponent(token)}`
@@ -63,7 +82,7 @@ function connect() {
     let event;
     try { event = JSON.parse(ev.data); } catch { return; }
     const rec = eventToRecord(event, ownerUin);
-    if (!rec) return;
+    if (!rec || !isNewMessage(rec.id)) return;
     fs.appendFileSync(inboxPath, JSON.stringify(rec) + '\n');
     console.log('[bridge] inbox <-', rec.text.slice(0, 80));
   };

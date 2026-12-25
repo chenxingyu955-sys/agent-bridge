@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { segmentsToText, extractImages, eventToRecord } from '../src/bridge.mjs';
+import { segmentsToText, extractImages, eventToRecord, createDeduper } from '../src/bridge.mjs';
 
 test('segmentsToText joins text and placeholders', () => {
   assert.equal(segmentsToText([
@@ -33,4 +33,19 @@ test('eventToRecord rejects non-owner, group and non-message events', () => {
   assert.equal(eventToRecord({ ...base, message_type: 'group' }, 10001), null);
   assert.equal(eventToRecord({ ...base, post_type: 'notice' }, 10001), null);
   assert.equal(eventToRecord(null, 10001), null);
+});
+
+test('createDeduper drops redelivered ids and evicts oldest past the limit', () => {
+  const isNew = createDeduper(2);
+  assert.equal(isNew('1'), true);
+  assert.equal(isNew('1'), false); // redelivery after reconnect
+  assert.equal(isNew('2'), true);
+  assert.equal(isNew('3'), true); // evicts '1'
+  assert.equal(isNew('1'), true);
+  assert.equal(isNew('3'), false);
+});
+
+test('eventToRecord fallback ids are unique without message_id', () => {
+  const noId = { ...base, message_id: undefined };
+  assert.notEqual(eventToRecord(noId, 10001).id, eventToRecord(noId, 10001).id);
 });
