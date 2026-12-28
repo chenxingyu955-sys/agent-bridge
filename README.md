@@ -60,6 +60,10 @@ node src/send.mjs reply.txt            # text, one message per line (max 5)
 node src/send-voice.mjs voice.wav      # voice note
 ```
 
+No protocol end yet? `node examples/mock-onebot.mjs` starts a loopback
+mock that accepts `send_private_msg` and prints what it receives, so the
+send path can be rehearsed without any chat account.
+
 For 24/7 hosting on a small VPS, see `examples/agent-bridge.service`
 (systemd, with a restart circuit breaker) and `examples/compose.yaml`.
 
@@ -105,7 +109,7 @@ trusted archive, check its sha256, and back it up.
 ### Roadmap
 
 - [ ] Additional channel via an official bot API (same inbox format)
-- [ ] Mock OneBot server for tests
+- [x] Mock OneBot server for tests (`examples/mock-onebot.mjs`)
 - [x] Inbox cursor helper for agent harnesses (`src/inbox.mjs`)
 - [x] Redelivery dedupe: reconnect replays never double-write the inbox
 - [ ] Optional image pre-download into a local cache
@@ -158,6 +162,10 @@ node src/send.mjs reply.txt            # 文字，每行一条（最多 5 行）
 node src/send-voice.mjs voice.wav      # 语音
 ```
 
+还没有协议端？`node examples/mock-onebot.mjs` 起一个只绑回环的 mock，
+接收 `send_private_msg` 并打印收到的内容，不用任何聊天账号就能演练
+发送链路。
+
 24 小时挂小 VPS 见 `examples/agent-bridge.service`（systemd，
 带重启熔断）和 `examples/compose.yaml`。
 
@@ -198,7 +206,7 @@ node src/send-voice.mjs voice.wav      # 语音
 ### 路线图
 
 - [ ] 更多通道（官方机器人接口，同一收件箱格式）
-- [ ] 测试用 OneBot mock 服务端
+- [x] 测试用 OneBot mock 服务端（`examples/mock-onebot.mjs`）
 - [x] agent 框架用的收件箱游标工具（`src/inbox.mjs`）
 - [x] 重投去重：重连回放不会把同一条消息重复写进收件箱
 - [ ] 图片预下载本地缓存（可选）
